@@ -88,10 +88,10 @@ def moveAgent(position, action, grid):
     row, col = position
 
     if action == 0:
-        row -= 1
+        row += 1
 
     elif action == 1:
-        row += 1
+        row -= 1
 
     elif action == 2:
         col -= 1

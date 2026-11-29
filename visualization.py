@@ -105,6 +105,10 @@ def main():
 
     agent_position = (0, 0)
 
+    agent_position = moveAgent(agent_position, 3, grid)
+
+    print("Agent position:", agent_position)
+
     showGrid(grid)
 
 

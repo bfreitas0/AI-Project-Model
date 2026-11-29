@@ -6,15 +6,30 @@ def createGrid():
 
     grid = np.zeros((10, 10), dtype=int)
 
-    grid[2, 3] = 1
-    grid[3, 3] = 1
-    grid[4, 3] = 1
+    # Randomly place walls
+    for i in range(10):
+        row = np.random.randint(0, 10)
+        col = np.random.randint(0, 10)
 
-    grid[4, 5] = 2
-    grid[5, 7] = 2
-    grid[2, 8] = 2
+        if (row, col) != (0, 0) and (row, col) != (9, 9):
+            grid[row, col] = 1
 
-    grid[8, 8] = 3
+    # Randomly place hazards
+    for i in range(8):
+        row = np.random.randint(0, 10)
+        col = np.random.randint(0, 10)
+
+        if grid[row, col] == 0:
+            grid[row, col] = 2
+
+    # Randomly place goal
+    while True:
+        row = np.random.randint(0, 10)
+        col = np.random.randint(0, 10)
+
+        if grid[row, col] == 0:
+            grid[row, col] = 3
+            break
 
     return grid
 
@@ -110,14 +125,37 @@ def moveAgent(position, action, grid):
 
     return (row, col)
 
+
+def getReward(position, previousPosition, grid):
+
+    row, col = position
+
+    # Agent did not move
+    if position == previousPosition:
+        return -10
+
+    # Identify the tile
+    tile = grid[row, col]
+
+    if tile == 1:
+        return -10
+
+    elif tile == 2:
+        return -100
+
+    elif tile == 3:
+        return 100
+
+    else:
+        return -1
+
 def main():
 
     grid = createGrid()
 
-    agent_position = (0, 4)
+    agent_position = (0, 0)
 
     showGrid(grid, agent_position)
-
 
 if __name__ == "__main__":
     main()

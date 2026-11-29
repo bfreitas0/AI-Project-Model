@@ -2,6 +2,22 @@ import numpy as np
 import matplotlib.pyplot as plt
 import matplotlib.colors as colors
 
+def createGrid():
+
+    grid = np.zeros((10, 10), dtype=int)
+
+    grid[2, 3] = 1
+    grid[3, 3] = 1
+    grid[4, 3] = 1
+
+    grid[4, 5] = 2
+    grid[5, 7] = 2
+    grid[2, 8] = 2
+
+    grid[8, 8] = 3
+
+    return grid
+
 def showGrid(grid):
 
     cmap = colors.ListedColormap([

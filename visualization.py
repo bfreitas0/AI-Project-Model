@@ -18,7 +18,7 @@ def createGrid():
 
     return grid
 
-def showGrid(grid):
+def showGrid(grid, agentPosition):
 
     cmap = colors.ListedColormap([
         '#202938',  # Empty space
@@ -37,7 +37,18 @@ def showGrid(grid):
     ax.set_facecolor('#111827')
 
     ax.imshow(grid, cmap=cmap, norm=norm)
+    ax.invert_yaxis()
 
+    row, col = agentPosition
+    ax.scatter(
+        col, row,
+        color='#38bdf8',
+        s=250,
+        marker='o',
+        edgecolors='white',
+        linewidths=2,
+        zorder=5
+    )
     rows, cols = grid.shape
 
     ax.set_xticks(np.arange(cols))
@@ -103,13 +114,9 @@ def main():
 
     grid = createGrid()
 
-    agent_position = (0, 0)
+    agent_position = (0, 4)
 
-    agent_position = moveAgent(agent_position, 3, grid)
-
-    print("Agent position:", agent_position)
-
-    showGrid(grid)
+    showGrid(grid, agent_position)
 
 
 if __name__ == "__main__":

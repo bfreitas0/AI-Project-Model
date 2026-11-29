@@ -72,6 +72,32 @@ def showGrid(grid):
     plt.tight_layout()
     plt.show()
 
+def moveAgent(position, action, grid):
+
+    row, col = position
+
+    if action == 0:
+        row -= 1
+
+    elif action == 1:
+        row += 1
+
+    elif action == 2:
+        col -= 1
+
+    elif action == 3:
+        col += 1
+
+    if row < 0 or row >= grid.shape[0]:
+        return position
+
+    if col < 0 or col >= grid.shape[1]:
+        return position
+
+    if grid[row, col] == 1:
+        return position
+
+    return (row, col)
 
 def main():
 

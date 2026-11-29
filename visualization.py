@@ -149,13 +149,87 @@ def getReward(position, previousPosition, grid):
     else:
         return -1
 
+
+def isEpisodeDone(position, grid, steps):
+
+    row, col = position
+
+    # Reached the goal
+    if grid[row, col] == 3:
+        return True
+
+    # Entered a hazard
+    if grid[row, col] == 2:
+        return True
+
+    # Maximum number of steps reached
+    if steps >= 200:
+        return True
+
+    return False
+
+class Environment:
+
+    def __init__(self):
+        self.grid = createGrid()
+        self.agentPosition = (0, 0)
+        self.steps = 0
+        self.done = False
+
+    def reset(self):
+        self.grid = createGrid()
+        self.agentPosition = (0, 0)
+        self.steps = 0
+        self.done = False
+
+        return self.agentPosition
+
+    def step(self, action):
+
+        previousPosition = self.agentPosition
+
+        self.agentPosition = moveAgent(
+            self.agentPosition,
+            action,
+            self.grid
+        )
+
+        self.steps += 1
+
+        reward = getReward(
+            self.agentPosition,
+            previousPosition,
+            self.grid
+        )
+
+        self.done = isEpisodeDone(
+            self.agentPosition,
+            self.grid,
+            self.steps
+        )
+
+        return self.agentPosition, reward, self.done
+
 def main():
 
-    grid = createGrid()
+    env = Environment()
 
-    agent_position = (0, 0)
+    state = env.reset()
 
-    showGrid(grid, agent_position)
+    print("Starting position:", state)
+
+    showGrid(env.grid, state)
+
+    action = 3
+
+    nextState, reward, done = env.step(action)
+
+    print("Next position:", nextState)
+    print("Reward:", reward)
+    print("Episode finished:", done)
+
+    showGrid(env.grid, nextState)
+
 
 if __name__ == "__main__":
     main()

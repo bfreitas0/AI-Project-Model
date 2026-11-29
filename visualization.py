@@ -75,18 +75,9 @@ def showGrid(grid):
 
 def main():
 
-    grid = np.zeros((10, 10), dtype=int)
+    grid = createGrid()
 
-    grid[2, 3] = 1
-    grid[3, 3] = 1
-    grid[4, 3] = 1
-
-    grid[4, 5] = 2
-    grid[5, 7] = 2
-    grid[2, 8] = 2
-
-    grid[8, 8] = 3
-    grid[0, 0] = 4
+    agent_position = (0, 0)
 
     showGrid(grid)
 

@@ -1,6 +1,17 @@
 # Learning to navigate a hazardous gridworld
 
-We compare tabular Q-learning and SARSA on two 10×10 grids. Each agent starts at (0, 0) and can move one cell in four directions. Reaching the goal earns +100 and entering a hazard earns −100. Both end the episode. An ordinary move costs 1 reward point and a blocked move costs 10. After 200 moves the episode times out.
+This project tests how exploration during training affects two reinforcement learning algorithms, Q-learning and SARSA, on 10×10 grids. A random-action agent provides a baseline in the main demonstration. Each agent starts at (0, 0) and can move one cell in four directions. Reaching the goal earns +100 and entering a hazard earns −100. Both end the episode. An ordinary move costs 1 reward point and a blocked move costs 10. After 200 moves the episode times out.
+
+## Project structure
+
+| File | Purpose |
+|---|---|
+| `visualization.py` | Generates playable grids, applies movement and reward rules, and displays the environment. |
+| `agent.py`, `training.py` | Select actions and update a table of action values over successive episodes. |
+| `main.py` | Trains both agents and evaluates them alongside the random baseline. |
+| `maps.py`, `exploration_experiment.py` | Define the benchmarks and compare exploration rates across training seeds. |
+| `learning_curve.py`, `route_plot.py` | Plot training rewards and evaluation paths. |
+| `test_agent.py` | Checks Q-learning and SARSA updates against numerical examples. |
 
 ## Run the project
 
@@ -14,7 +25,7 @@ python test_agent.py
 python main.py
 ```
 
-The test checks both update rules, including terminal transitions. The demo creates a reproducible layout with Bruno’s current generator using Environment(seed=0). The two-map experiment below uses saved layouts, so its easy board can differ from the demo. The main program prints the map and a comparison of random actions, Q-learning and SARSA. It saves **learning_curve.png** (training rewards) and **routes.png** (one example test route per trained agent). The table reports goals, hazards, timeouts, mean episode reward, and mean steps among successful attempts.
+The test checks both update rules, including terminal transitions. The main program generates its demonstration grid with `Environment(seed=0)`. The exploration experiment uses two fixed benchmark grids to compare agents on identical layouts. The main program prints the map and a comparison of random actions, Q-learning and SARSA. It saves **learning_curve.png** (training rewards) and **routes.png** (one example test route per trained agent). The table reports goals, hazards, timeouts, mean episode reward, and mean steps among successful attempts.
 
 ## Reproduce the exploration experiment
 
@@ -27,7 +38,7 @@ Both scripts default to 5,000 training episodes. For a shorter run, use `python 
 
 Each command tests training exploration rates 0.05, 0.10, 0.30 and 0.50. To select a subset, append the rates after the map name. Rerunning replaces the three output files for that map. Use at least 100 episodes for the 100-episode smoothing window.
 
-The easy map is the saved layout originally generated with seed 0. Both benchmark layouts are in maps.py. On the fixed hard map, eight adjacent hazards lie between the start and goal on row zero. An 11-move route runs along the edge of the hazards. Moving farther away can buy space for a mistaken action at the expense of more moves.
+Both benchmark layouts are defined in `maps.py`. On the fixed hard map, eight adjacent hazards lie between the start and goal on row zero. An 11-move route runs along the edge of the hazards. A longer route gives the agent more room to explore without stepping into a hazard.
 
 For each map, algorithm and rate, we train a fresh agent for 5,000 episodes with each of three seeds (0, 1, 2). Learning rate is 0.1 and discount is 0.95. The state includes row, column and moves remaining. Q-learning updates using the highest next-action score. SARSA uses the score of the next action actually selected during training.
 

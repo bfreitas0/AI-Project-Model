@@ -178,10 +178,9 @@ class Environment:
 
     def reset(self):
         self.agentPosition = (0, 0)
-        self.movesRemaining = 200
+        self.steps = 0
         self.done = False
-
-        return (0, 0, self.movesRemaining)
+        return self.agentPosition
 
     def step(self, action):
 

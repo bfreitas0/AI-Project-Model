@@ -19,7 +19,7 @@ def createGrid():
         row = np.random.randint(0, 10)
         col = np.random.randint(0, 10)
 
-        if grid[row, col] == 0:
+        if grid[row, col] == 0 and (row, col) != (0, 0):
             grid[row, col] = 2
 
     # Randomly place goal
@@ -27,7 +27,7 @@ def createGrid():
         row = np.random.randint(0, 10)
         col = np.random.randint(0, 10)
 
-        if grid[row, col] == 0:
+        if grid[row, col] == 0 and (row, col) != (0, 0):
             grid[row, col] = 3
             break
 
@@ -177,11 +177,9 @@ class Environment:
         self.done = False
 
     def reset(self):
-        self.grid = createGrid()
         self.agentPosition = (0, 0)
         self.steps = 0
         self.done = False
-
         return self.agentPosition
 
     def step(self, action):
@@ -216,7 +214,7 @@ def main():
 
     state = env.reset()
 
-    print("Starting position:", state)
+    print("Starting position:", env.agentPosition)
 
     showGrid(env.grid, state)
 

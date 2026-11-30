@@ -2,16 +2,20 @@ def train(env, agent, algorithm="q_learning", episodes=1000):
     if algorithm not in ("q_learning", "sarsa"):
         raise ValueError("Choose 'q_learning' or 'sarsa'")
 
+    # The environment ends an episode after 200 moves.
+    episode_limit = 200
     episode_rewards = []
 
     for episode in range(episodes):
-        state = env.reset()
+        position = env.reset()
+        state = (*position, episode_limit - env.steps)
         action = agent.choose_action(state)
         total_reward = 0
         done = False
 
         while not done:
-            next_state, reward, done = env.step(action)
+            next_position, reward, done = env.step(action)
+            next_state = (*next_position, episode_limit - env.steps)
             total_reward += reward
 
             if algorithm == "q_learning":

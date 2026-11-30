@@ -1,37 +1,63 @@
 import numpy as np
 import matplotlib.pyplot as plt
 import matplotlib.colors as colors
+from collections import deque
 
-def createGrid():
 
-    grid = np.zeros((10, 10), dtype=int)
+def isReachable(grid, start, goal):
+    # BFS: can the agent get from start to goal without touching a
+    # wall or a hazard? (Hazards end the episode, so a safe path must avoid them.)
+    queue, seen = deque([start]), {start}
+    rows, cols = grid.shape
 
-    # Randomly place walls
-    for i in range(10):
-        row = np.random.randint(0, 10)
-        col = np.random.randint(0, 10)
+    while queue:
+        r, c = queue.popleft()
 
-        if (row, col) != (0, 0) and (row, col) != (9, 9):
-            grid[row, col] = 1
+        if (r, c) == goal:
+            return True
 
-    # Randomly place hazards
-    for i in range(8):
-        row = np.random.randint(0, 10)
-        col = np.random.randint(0, 10)
+        for dr, dc in [(1, 0), (-1, 0), (0, -1), (0, 1)]:
+            nr, nc = r + dr, c + dc
 
-        if grid[row, col] == 0 and (row, col) != (0, 0):
-            grid[row, col] = 2
+            if (0 <= nr < rows and 0 <= nc < cols
+                    and (nr, nc) not in seen
+                    and grid[nr, nc] in (0, 3)):
+                seen.add((nr, nc))
+                queue.append((nr, nc))
 
-    # Randomly place goal
+    return False
+
+
+def createGrid(seed=None):
+
+    rng = np.random.default_rng(seed)
+
+    # Every cell except the starting position
+    freeCells = [(r, c) for r in range(10) for c in range(10) if (r, c) != (0, 0)]
+
     while True:
-        row = np.random.randint(0, 10)
-        col = np.random.randint(0, 10)
 
-        if grid[row, col] == 0 and (row, col) != (0, 0):
-            grid[row, col] = 3
-            break
+        grid = np.zeros((10, 10), dtype=int)
 
-    return grid
+        # Pick 10 walls + 8 hazards + 1 goal, all distinct cells
+        picks = rng.choice(len(freeCells), size=10 + 8 + 1, replace=False)
+        cells = [freeCells[i] for i in picks]
+
+        # Place walls
+        for cell in cells[:10]:
+            grid[cell] = 1
+
+        # Place hazards
+        for cell in cells[10:18]:
+            grid[cell] = 2
+
+        # Place goal
+        goal = cells[18]
+        grid[goal] = 3
+
+        # Only accept grids that have a safe path from start to goal
+        if isReachable(grid, (0, 0), goal):
+            return grid
 
 def showGrid(grid, agentPosition):
 
@@ -130,17 +156,14 @@ def getReward(position, previousPosition, grid):
 
     row, col = position
 
-    # Agent did not move
+    # Agent did not move (bumped into a wall or the edge)
     if position == previousPosition:
         return -10
 
     # Identify the tile
     tile = grid[row, col]
 
-    if tile == 1:
-        return -10
-
-    elif tile == 2:
+    if tile == 2:
         return -100
 
     elif tile == 3:
@@ -170,8 +193,8 @@ def isEpisodeDone(position, grid, steps):
 
 class Environment:
 
-    def __init__(self):
-        self.grid = createGrid()
+    def __init__(self, seed=None):
+        self.grid = createGrid(seed)   # created once; pass a seed to reproduce a layout
         self.agentPosition = (0, 0)
         self.steps = 0
         self.done = False
@@ -180,9 +203,13 @@ class Environment:
         self.agentPosition = (0, 0)
         self.steps = 0
         self.done = False
+
         return self.agentPosition
 
     def step(self, action):
+
+        if self.done:
+            raise RuntimeError("Episode is finished. Call reset() first.")
 
         previousPosition = self.agentPosition
 
@@ -214,7 +241,7 @@ def main():
 
     state = env.reset()
 
-    print("Starting position:", env.agentPosition)
+    print("Starting position:", state)
 
     showGrid(env.grid, state)
 
